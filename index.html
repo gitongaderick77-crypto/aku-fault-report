@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AKU Fault Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f2f5;
+    color: #222;
+    font-size: 14px;
+    width: 100%;
+    height: auto;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: #1a3a5c;
+    color: white;
+    padding: 16px;
+    text-align: center;
+  }
+  .header .org { font-size: 10px; letter-spacing: 2px; color: #a8c4d8; text-transform: uppercase; margin-bottom: 3px; }
+  .header h1  { font-size: 17px; font-weight: 700; }
+  .header .sub { font-size: 11px; color: #a8c4d8; margin-top: 2px; }
+
+  .urgent-bar {
+    background: #c62828;
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 11px;
+    color: white;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .form-body { padding: 14px 16px 20px; }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 10px 14px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-header.blue { background: #1a3a5c; color: white; border: none; }
+
+  .num-badge {
+    background: #1a3a5c;
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-body { padding: 12px 14px; }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #555;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #222;
+    background: #fff;
+  }
+  .text-input:focus { outline: none; border-color: #1a3a5c; }
+
+  textarea.text-input {
+    resize: none;
+    height: 80px;
+    line-height: 1.5;
+  }
+
+  select.text-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231a3a5c' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
+
+  /* Priority buttons */
+  .priority-row { display: flex; gap: 8px; }
+  .priority-btn {
+    flex: 1;
+    padding: 10px 6px;
+    border-radius: 6px;
+    border: 1.5px solid #ccc;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .priority-btn.low.active    { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
+  .priority-btn.medium.active { background: #fff8e1; border-color: #f57f17; color: #f57f17; }
+  .priority-btn.high.active   { background: #ffebee; border-color: #c62828; color: #c62828; }
+
+  /* Photo upload */
+  .photo-upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafafa;
+  }
+  .photo-upload-area:active { background: #f0f5fa; border-color: #1a3a5c; }
+  .photo-upload-area .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .photo-upload-area p { font-size: 13px; color: #555; margin: 0; }
+  .photo-upload-area .upload-hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  #photo-input { display: none; }
+
+  .photo-preview {
+    display: none;
+    margin-top: 10px;
+    position: relative;
+  }
+  .photo-preview img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+  .remove-photo {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #c62828;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* Submit */
+  .bottom-bar {
+    position: relative;
+    background: #fff;
+    border-top: 1px solid #ddd;
+    padding: 12px 16px;
+    margin-top: 12px;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #c62828;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .submit-btn:active { background: #8b0000; }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* Success */
+  #success-screen {
+    display: none;
+    padding: 60px 20px;
+    text-align: center;
+    background: #f0f2f5;
+    min-height: 100vh;
+  }
+  .success-icon { font-size: 60px; margin-bottom: 14px; }
+  #success-screen h2 { font-size: 20px; color: #1a3a5c; margin-bottom: 8px; }
+  #success-screen p  { font-size: 13px; color: #555; margin-bottom: 6px; line-height: 1.6; }
+
+  .ref-box {
+    background: #1a3a5c;
+    color: white;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 16px 0;
+  }
+  .ref-box .ref-label { font-size: 11px; color: #a8c4d8; text-transform: uppercase; letter-spacing: 1px; }
+  .ref-box .ref-num   { font-size: 22px; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+
+  .new-btn {
+    margin-top: 16px;
+    padding: 12px 28px;
+    border: 1.5px solid #1a3a5c;
+    background: white;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1a3a5c;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .info-note {
+    background: #e3f2fd;
+    border: 1px solid #90caf9;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #1565c0;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #888;
+    padding: 6px 0 4px;
+  }
+</style>
+</head>
+<body>
+
+<div id="main-form">
+  <div class="header">
+    <div class="org">Aga Khan University Centre — Facilities</div>
+    <h1>⚡ Uh oh... something's not working?</h1>
+    <div class="sub">Don't stress — just report it! We'll get it sorted 😊</div>
+  </div>
+
+  <div class="urgent-bar">
+    🚨 For life-threatening emergencies call facilities directly — do not use this form
+  </div>
+
+  <div class="form-body">
+
+    <div class="info-note">
+      Fill in the details below and submit. The electrical team will be notified immediately.
+    </div>
+
+    <!-- Reporter details -->
+    <div class="section-label">Your Details</div>
+    <div class="card">
+      <div class="card-header"><div class="num-badge">1</div>Your Name <span style="font-weight:400;font-size:11px;color:#aaa;">(optional)</span></div>
+      <div class="card-body">
+        <input type="text" class="text-input" id="reporter-name" placeholder="Enter your full name (optional)">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="num-badge">2</div>Department / Room Number <span style="font-weight:400;font-size:11px;color:#aaa;">(optional)</span></div>
+      <div class="card-body">
+        <input type="text" class="text-input" id="reporter-dept" placeholder="e.g. Radiology, Room 304, Reception">
+      </div>
+    </div>
+
+
+
+    <!-- Fault details -->
+    <div class="section-label" style="margin-top:4px;">Fault Details</div>
+
+    <div class="card">
+      <div class="card-header"><div class="num-badge">3</div>Location of Fault</div>
+      <div class="card-body">
+        <select class="text-input" id="fault-location">
+          <option value="">-- Select location --</option>
+          <optgroup label="Ground Floor — Offices">
+            <option>Finance Office [Ground Floor]</option>
+            <option>Facilities Office [Ground Floor]</option>
+            <option>Staff Clinic [G31]</option>
+            <option>Student Counselor [G33]</option>
+            <option>Student Experience [G30]</option>
+            <option>Registrar and Student Affairs [G34]</option>
+            <option>Finance and IT Staff [G15]</option>
+          </optgroup>
+          <optgroup label="Ground Floor — Common Areas">
+            <option>Kitchen [Ground Floor]</option>
+            <option>Tuck Shop [Ground Floor]</option>
+            <option>Student Lounge [Ground Floor]</option>
+            <option>Worship Space [Ground Floor]</option>
+            <option>Multipurpose Hall [G24]</option>
+            <option>Auditorium [G23]</option>
+            <option>Auditorium Store [G21]</option>
+          </optgroup>
+          <optgroup label="Ground Floor — Washrooms & Changing">
+            <option>Ladies Washroom [Ground Floor]</option>
+            <option>Gents Washroom [Ground Floor]</option>
+            <option>Cleaners Changing Room — Male [Ground Floor]</option>
+            <option>Cleaners Changing Room — Female [Ground Floor]</option>
+          </optgroup>
+          <optgroup label="Ground Floor — Security">
+            <option>Guardhouse [Ground Floor]</option>
+          </optgroup>
+          <optgroup label="Emergency Staircase">
+            <option>Emergency Staircase</option>
+          </optgroup>
+          <optgroup label="Other">
+            <option>Other — specify in description</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="num-badge">4</div>Type of Fault</div>
+      <div class="card-body">
+        <select class="text-input" id="fault-type">
+          <option value="">-- Select fault type --</option>
+          <optgroup label="Lighting">
+            <option>Faulty bulb / light not working</option>
+            <option>Flickering light</option>
+            <option>Light switch not working</option>
+            <option>Emergency light not working</option>
+            <option>Automatic sensor light not working</option>
+          </optgroup>
+          <optgroup label="Power">
+            <option>Socket not working</option>
+            <option>Loose socket on wall</option>
+            <option>Tripped MCB / circuit breaker</option>
+            <option>No power in room</option>
+            <option>Power fluctuation</option>
+          </optgroup>
+          <optgroup label="Safety">
+            <option>Exposed wires</option>
+            <option>Burning smell</option>
+            <option>Sparking socket or fitting</option>
+            <option>Water near electrical fitting</option>
+          </optgroup>
+          <optgroup label="Washroom Equipment">
+            <option>Hand dryer not working</option>
+            <option>Hand dryer making unusual noise</option>
+            <option>Hand dryer damaged</option>
+          </optgroup>
+          <optgroup label="Other">
+            <option>DB board door open / unsecured</option>
+            <option>Cable hanging loose</option>
+            <option>Other — specify in description</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="card" id="quantity-card" style="display:none;">
+      <div class="card-header"><div class="num-badge">5</div>How many are affected?</div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="number" class="text-input" id="fault-quantity" 
+            min="1" max="50" value="1" 
+            style="width:100px;text-align:center;font-size:20px;font-weight:700;color:#1a3a5c;">
+          <span id="quantity-unit" style="font-size:14px;color:#555;font-weight:600;"></span>
+        </div>
+        <p style="font-size:11px;color:#aaa;margin-top:8px;">
+          Enter the number of items affected e.g. 3 bulbs, 2 sockets
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="num-badge">6</div>Priority Level</div>
+      <div class="card-body">
+        <div class="priority-row">
+          <button class="priority-btn low"    onclick="setPriority(this,'Low')">🟢 Low</button>
+          <button class="priority-btn medium" onclick="setPriority(this,'Medium')">🟡 Medium</button>
+          <button class="priority-btn high"   onclick="setPriority(this,'High — Urgent')">🔴 Urgent</button>
+        </div>
+        <p style="font-size:11px;color:#888;margin-top:8px;">
+          Low = not urgent &nbsp;|&nbsp; Medium = needs attention soon &nbsp;|&nbsp; Urgent = safety risk
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="num-badge">7</div>Description <span style="font-weight:400;font-size:11px;color:#aaa;">(optional)</span></div>
+      <div class="card-body">
+        <textarea class="text-input" id="fault-description"
+          placeholder="Describe the fault in detail e.g. 'The ceiling light in the corridor outside Room 304 has been flickering for 2 days and is now completely off'"></textarea>
+      </div>
+    </div>
+
+    <!-- Photo upload -->
+    <div class="card">
+      <div class="card-header"><div class="num-badge">8</div>Kindly take a photo of the faulty item <span style="font-weight:400;font-size:11px;color:#aaa;">(optional but very helpful)</span></div>
+      <div class="card-body">
+        <div class="photo-upload-area" onclick="document.getElementById('photo-input').click()">
+          <div class="upload-icon">📷</div>
+          <p>Tap to take a photo or upload from gallery</p>
+          <p class="upload-hint">JPG, PNG — max 5MB</p>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" onchange="handlePhoto(this)">
+        <div class="photo-preview" id="photo-preview">
+          <img id="photo-img" src="" alt="Fault photo">
+          <button class="remove-photo" onclick="removePhoto()">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="height: 80px;"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="submit-btn" id="submit-btn" onclick="submitReport()">
+      Submit Fault Report
+    </button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-screen">
+  <div class="success-icon">✅</div>
+  <h2>Fault Reported Successfully</h2>
+  <p>Thank you. The electrical team has been notified and will attend to this fault.</p>
+  <div class="ref-box">
+    <div class="ref-label">Your Reference Number</div>
+    <div class="ref-num" id="ref-num">AKU-0000</div>
+  </div>
+  <p id="success-detail"></p>
+  <p style="font-size:12px;color:#888;">Please keep your reference number for follow-up.</p>
+  <button class="new-btn" onclick="resetForm()">+ Report Another Fault</button>
+</div>
+
+<script>
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwFuJWtt_6-J6X-Urek5ojIESyK3iTQ58ezMAccl4KMLn5iEdbq4u2FSny8IEqtnbO_/exec";
+  var priority = '';
+  var photoBase64 = '';
+
+  // Fault types that need quantity
+  var quantityFaults = {
+    'Faulty bulb / light not working': 'bulbs',
+    'Flickering light': 'lights',
+    'Light switch not working': 'switches',
+    'Emergency light not working': 'lights',
+    'Automatic sensor light not working': 'sensors',
+    'Socket not working': 'sockets',
+    'Loose socket on wall': 'sockets',
+    'Hand dryer not working': 'hand dryers',
+    'Hand dryer damaged': 'hand dryers'
+  };
+
+  document.getElementById('fault-type').addEventListener('change', function() {
+    var selected = this.value;
+    var card = document.getElementById('quantity-card');
+    var unit = document.getElementById('quantity-unit');
+    if (quantityFaults[selected]) {
+      card.style.display = 'block';
+      unit.textContent = quantityFaults[selected];
+      document.getElementById('fault-quantity').value = 1;
+    } else {
+      card.style.display = 'none';
+      unit.textContent = '';
+    }
+  });
+
+  function setPriority(btn, value) {
+    priority = value;
+    document.querySelectorAll('.priority-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+
+  function handlePhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Photo is too large. Please use a photo under 5MB.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      photoBase64 = e.target.result;
+      document.getElementById('photo-img').src = photoBase64;
+      document.getElementById('photo-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto() {
+    photoBase64 = '';
+    document.getElementById('photo-input').value = '';
+    document.getElementById('photo-preview').style.display = 'none';
+    document.getElementById('photo-img').src = '';
+  }
+
+  function generateRef() {
+    var now = new Date();
+    var pad = function(n) { return String(n).padStart(2,'0'); };
+    return 'AKU-' +
+      now.getFullYear().toString().slice(2) +
+      pad(now.getMonth()+1) +
+      pad(now.getDate()) + '-' +
+      pad(now.getHours()) +
+      pad(now.getMinutes()) +
+      pad(now.getSeconds());
+  }
+
+  function submitReport() {
+    var name     = document.getElementById('reporter-name').value.trim();
+    var dept     = document.getElementById('reporter-dept').value.trim();
+
+    var location = document.getElementById('fault-location').value;
+    var type     = document.getElementById('fault-type').value;
+    var desc     = document.getElementById('fault-description').value.trim();
+
+
+
+    if (!location) { alert('Please select the location of the fault.'); return; }
+    if (!type)     { alert('Please select the type of fault.'); return; }
+    if (!priority) { alert('Please select a priority level.'); return; }
+
+
+    var btn = document.getElementById('submit-btn');
+    btn.textContent = 'Submitting...';
+    btn.disabled = true;
+
+    var refNum = generateRef();
+    var now = new Date();
+
+    var payload = {
+      ref:         refNum,
+      reporter:    name || 'Anonymous',
+      department:  dept,
+
+      location:    location,
+      faultType:   type,
+      quantity:    document.getElementById('fault-quantity').value + ' ' + document.getElementById('quantity-unit').textContent,
+      priority:    priority,
+      description: desc,
+      hasPhoto:    photoBase64 ? 'Yes' : 'No',
+      photo:       photoBase64 || '',
+      timestamp:   now.toLocaleString('en-KE')
+    };
+
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).finally(function() {
+      document.getElementById('ref-num').textContent = refNum;
+      document.getElementById('success-detail').textContent =
+        location + ' — ' + type + ' (' + priority + ' priority)';
+      document.getElementById('main-form').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+      btn.textContent = 'Submit Fault Report';
+      btn.disabled = false;
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function resetForm() {
+    document.getElementById('reporter-name').value = '';
+    document.getElementById('reporter-dept').value = '';
+    document.getElementById('reporter-phone').value = '';
+    document.getElementById('fault-location').value = '';
+    document.getElementById('fault-type').value = '';
+    document.getElementById('fault-description').value = '';
+    document.querySelectorAll('.priority-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    priority = '';
+    removePhoto();
+    document.getElementById('main-form').style.display = 'block';
+    document.getElementById('success-screen').style.display = 'none';
+    window.scrollTo(0, 0);
+  }
+</script>
+<script>
+  function resizeForGoogleSites() {
+    var height = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'setHeight', height: height }, '*');
+  }
+  window.addEventListener('load', resizeForGoogleSites);
+  window.addEventListener('resize', resizeForGoogleSites);
+  var observer = new MutationObserver(resizeForGoogleSites);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+  setInterval(resizeForGoogleSites, 300);
+</script>
+</body>
+</html>
